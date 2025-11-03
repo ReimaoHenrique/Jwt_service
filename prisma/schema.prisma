@@ -7,21 +7,32 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
+model Company {
+  id              Int      @id @default(autoincrement())
+  name            String   @unique
+  createdAt       DateTime @default(now())
+  users           User[]
+  createdBy       Int?
+  createdByUser   User?    @relation("CompanyCreator", fields: [createdBy], references: [id])
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  viewCount Int      @default(0)
-  author    User?    @relation(fields: [authorId], references: [id])
-  authorId  Int?
+model User {
+  id                 Int       @id @default(autoincrement())
+  googleId           String?   @unique
+  name               String?
+  picture            String?
+  email              String    @unique
+  password           String?
+  role               Role      @default(COLLABORATOR)
+  companyId          Int
+  company            Company   @relation(fields: [companyId], references: [id])
+  createdAt          DateTime  @default(now())
+  createdCompanies   Company[] @relation("CompanyCreator")
+
+  @@index([companyId])
+}
+
+enum Role {
+  OWNER
+  COLLABORATOR
 }
